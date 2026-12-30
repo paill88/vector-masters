@@ -10,6 +10,27 @@ dialog{background:var(--paper);color:var(--ink);border:0;width:min(510px,94%);bo
 @media(max-width:1110px){.stats button{padding:15px 10px;gap:8px}.stats{gap:10px}.split{grid-template-columns:1fr}.pad{padding:18px}}
 @media(max-width:900px){aside{transform:translateX(-100%)}.open aside{transform:none}.open #shade{display:block;position:fixed;inset:0;z-index:4}.mobile{display:inline-flex}main{margin:0}.split{grid-template-columns:1fr}.hero{padding:25px}}
 @media(max-width:670px){.stats{grid-template-columns:1fr 1fr}.search{width:auto;padding:8px}.wide,.search span,kbd{display:none}.hero{padding:22px 17px 94px}.hero svg.art{height:75%;top:auto}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(#ffedd4 25%,transparent 80%);z-index:-1}.hero p{font-size:13px}.hero .btn{margin-top:14px}.hero h1{font-size:27px}.stats button{padding:14px 10px}.num{font-size:22px}.mark{width:34px;height:34px}.pad{padding:15px}.day{min-height:65px;font-size:12px}.day .tag{font-size:0;width:8px;padding:4px}.month{gap:2px}.line{gap:8px}.tabs{gap:15px}#view{padding-top:16px}h1{font-size:25px}.tag{white-space:normal}header{height:57px}.row{gap:8px}}
+nav button{margin-bottom:5px}
+.directory input{flex:1 1 230px;margin:0}
+.directory select{flex:0 1 auto}
+.fields{margin:16px 0 22px;gap:7px}
+.fields button{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px}
+.fields button[aria-pressed=true]{background:var(--wash);color:var(--blue);border-color:var(--blue)}
+.c5{background:#f6e8fa;color:#88328b}
+#matches{margin-top:12px}
+#matches article{display:grid;grid-template-columns:1.55fr 1fr 94px;align-items:center;gap:16px;border-top:1px solid var(--line);padding:18px 0}
+#matches article:last-child{padding-bottom:0}
+#matches a{font-weight:600;letter-spacing:-.15px}
+#matches p{font-size:13px;margin:4px 0 0}
+#matches .row{gap:5px}
+#matches .active{color:var(--blue);background:var(--wash)}
+.subnav{margin:0 0 20px}
+@media(max-width:740px){
+ #matches article{grid-template-columns:1fr auto;gap:10px}
+ #matches .row{grid-row:2;grid-column:1/-1}
+ .directory select{flex:1}
+ .fields button{font-size:12px;padding:6px 9px}
+}
 </style>
 <body><div id="shade" onclick="menu()"></div><aside id="side"></aside><main><header id="top" class="between"></header><div id="view"></div></main><dialog id="modal"></dialog><div role="status" id="toast"></div>
 <script>
@@ -30,7 +51,7 @@ Notes:'M4 3h16v13l-5 5H4z M14 21v-6h6 M8 8h8 M8 12h4',
 Settings:'M4 7h6m4 0h6M4 17h10m4 0h2 M10 5h4v4h-4z M14 15h4v4h-4z',
 Search:'M10 3a7 7 0 1 1-.01 0 M15 15l6 6',Plus:'M12 5v14 M5 12h14',Arrow:'M5 12h14m-6-6 6 6-6 6',Close:'M6 6l12 12M6 18 18 6',Check:'M4 12l5 5L20 6',Menu:'M3 6h18M3 12h18M3 18h18',Moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12',Edit:'M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4',Pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0q0 4-8 12 M12 7a3 3 0 1 1-.01 0'}
 function icon(i){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'}
-const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),now=new Date(),date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),offset=n=>date(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n)),fmt=(d,opt={day:'numeric',month:'short'})=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',opt):'No date',stages=['Researching','Shortlisted','Preparing','Submitted','Decision'],groups={'Workspace':['Dashboard','Tasks','Calendar'],'Discover':['Universities','Compare','Opportunities'],'Preparation':['Academics','Projects','Network'],'Apply':['Applications','Documents','Finance','Notes']},schema={
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),now=new Date(),date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),offset=n=>date(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n)),fmt=(d,opt={day:'numeric',month:'short'})=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',opt):'No date',stages=['Researching','Shortlisted','Preparing','Submitted','Decision'],schema={
 Tasks:['Task','Due date',['Category','Research','Application','Portfolio','Academic','Personal'],['Status','Open','Completed']],
 Universities:['University','Programme','Location',['Stage',...stages],'Deadline','Fit (%)','Website'],
 Opportunities:['Opportunity','Organisation',['Type','Internship','Research','Scholarship','Event','Competition'],['Stage','Saved','Applying','Applied','Closed'],'Deadline','Website'],
@@ -39,15 +60,82 @@ Projects:['Project',['Type','Hardware','Robotics','Software','Experience','Other
 Network:['Name','Role','Organisation','Email','Follow-up date'],
 Documents:['Document',['Type','CV','Transcript','Essay','Reference','Other'],'Version','Website'],
 Finance:['Programme','Tuition','Monthly costs','Months','Funding'],
-Notes:['Title',['Type','Note','Essay','Interview']]},key='vectorDraft1',seed={name:'Eliot',intake:'Fall 2028',dark:false,Tasks:[['Update engineering CV',offset(0),'Application','Open'],['Explore robotics labs at ETH',offset(1),'Research','Open'],['Document the wearable sensor project',offset(3),'Portfolio','Open'],['Review signal processing notes',offset(5),'Academic','Open'],['Build initial shortlist',offset(0),'Research','Completed']],Universities:[['Stanford University','MS Electrical Engineering','Stanford, US','Preparing',offset(12),94],['ETH Zürich','MSc Robotics, Systems and Control','Zürich, CH','Shortlisted',offset(24),92],['Imperial College London','MSc Engineering','London, UK','Researching','',88],['UC Berkeley','MEng EECS','Berkeley, US','Shortlisted',offset(35),91]],Opportunities:[['Robotics summer placement','Engineering lab','Research','Saved',offset(4)],['Hardware innovation grant','Student fund','Scholarship','Applying',offset(8)],['Embedded systems internship','Wearables team','Internship','Saved',offset(20)]],Academics:[['Electronics',5,5,5.5],['Signal processing',4,5.25,5.5]],Projects:[['Wearable ECG sensor','Hardware','In progress'],['Autonomous drone','Robotics','Idea']],Network:[['Alex Morgan','Alumnus','ETH Zürich','',offset(7)]],Documents:[['Engineering CV','CV','Draft 1']],Finance:[['Sample budget',18000,1200,12,4000]],Notes:[['Why robotics?','Essay','Connect the sensor project to my interest in autonomous systems.']]}
-let db=structuredClone(seed),page='Dashboard',tab='Open',month=new Date(now.getFullYear(),now.getMonth(),1),filter='',mode='Cards',timer,local=true
+Notes:['Title',['Type','Note','Essay','Interview']]},key='vectorDraft1',seed={name:'Eliot',intake:'Fall 2028',dark:false,Tasks:[['Update engineering CV',offset(0),'Application','Open'],['Explore robotics labs at ETH',offset(1),'Research','Open'],['Document the wearable sensor project',offset(3),'Portfolio','Open'],['Review signal processing notes',offset(5),'Academic','Open'],['Build initial shortlist',offset(0),'Research','Completed']],Universities:[],Opportunities:[['Robotics summer placement','Engineering lab','Research','Saved',offset(4)],['Hardware innovation grant','Student fund','Scholarship','Applying',offset(8)],['Embedded systems internship','Wearables team','Internship','Saved',offset(20)]],Academics:[['Electronics',5,5,5.5],['Signal processing',4,5.25,5.5]],Projects:[['Wearable ECG sensor','Hardware','In progress'],['Autonomous drone','Robotics','Idea']],Network:[['Alex Morgan','Alumnus','ETH Zürich','',offset(7)]],Documents:[['Engineering CV','CV','Draft 1']],Finance:[['Sample budget',18000,1200,12,4000]],Notes:[['Why robotics?','Essay','Connect the sensor project to my interest in autonomous systems.']]}
+const sections={Dashboard:['Dashboard'],Programmes:['Catalogue','Universities','Compare','Applications'],Planner:['Tasks','Calendar'],Preparation:['Academics','Projects','Opportunities','Network'],Resources:['Documents','Finance','Notes']}
+const labels={Universities:'My programmes',Applications:'Application board'}
+const topics=['Robotics','EECS','Automation','Control systems','Medical devices','Neuroscience']
+const catalogue=[["Aalto University","Automation and Electrical Engineering","Espoo, Finland",[1,2,3],"https://www.aalto.fi/en/programmes/masters-programme-in-automation-and-electrical-engineering"  ],
+["Boston University","MS Robotics and Autonomous Systems","Boston, US",[0],"https://www.bu.edu/grad/program-finder/robotics-and-autonomous-systems-ms/"  ],
+["Carnegie Mellon University","MS Robotic Systems Development","Pittsburgh, US",[0],"https://mrsd.ri.cmu.edu/apply/"  ],
+["Columbia University","MS Electrical Engineering","New York, US",[1],"https://www.ee.columbia.edu/about-ms-ee-program"  ],
+["EPFL","MSc Electrical and Electronic Engineering","Lausanne, Switzerland",[1],"https://www.epfl.ch/education/master/programs/electrical-and-electronic-engineering/"  ],
+["EPFL","MSc Neuro-X","Lausanne, Switzerland",[5],"https://www.epfl.ch/schools/sections/neuro-x/master-program-in-neuro-x/"  ],
+["EPFL","MSc Robotics","Lausanne, Switzerland",[0,3],"https://www.epfl.ch/education/master/programs/robotics/"  ],
+["ETH Zürich","MSc Robotics, Systems and Control","Zürich, Switzerland",[0,3],"https://master-robotics.ethz.ch/"  ],
+["ETH Zürich & UZH","MSc Neural Systems and Computation","Zürich, Switzerland",[5],"https://ethz.ch/en/studies/master/degree-programmes/engineering-sciences/neural-systems-and-computation.leftnav.html"  ],
+["Imperial College London","MSc Control, Robotics and Optimisation","London, UK",[0,3],"https://www.imperial.ac.uk/study/courses/postgraduate-taught/control-optimisation/"  ],
+["Imperial College London","MSc Medical Device Design and Entrepreneurship","London, UK",[4],"https://www.imperial.ac.uk/study/courses/postgraduate-taught/medical-device-design/"  ],
+["KTH","MSc Systems, Control and Robotics","Stockholm, Sweden",[0,3],"https://www.kth.se/en/studies/master/programmes/2.1749"  ],
+["McGill University","MSc Neuroscience","Montréal, Canada",[5],"https://www.mcgill.ca/ipn/programs-courses/masters-msc"  ],
+["Northwestern University","MS Robotics","Evanston, US",[0],"https://www.mccormick.northwestern.edu/robotics/overview/"  ],
+["NTNU","Mechatronics and Automation","Ålesund, Norway",[2],"https://www.ntnu.edu/studies/msmecaut/learning-objectives"  ],
+["Politecnico di Milano","Automation and Control Engineering","Milan, Italy",[2,3],"https://www.polimi.it/en/education/laurea-programmes/programme-detail/automation-and-control-engineering"  ],
+["Stanford University","MS Electrical Engineering","Stanford, US",[1],"https://ee.stanford.edu/admissions/ms"  ],
+["TU Delft","MSc Systems & Control","Delft, Netherlands",[3],"https://www.tudelft.nl/en/education/programmes/masters/sc/msc-systems-control"  ],
+["UC Berkeley","MEng EECS","Berkeley, US",[1],"https://grad.berkeley.edu/program/eecs-electrical-engineering-and-computer-sciences-meng/"  ],
+["UCL","MSc Medical Robotics and Artificial Intelligence","London, UK",[0,4],"https://www.ucl.ac.uk/study/prospective-students/graduate/courses/medical-robotics-and-artificial-intelligence-msc"  ],
+["UCL","MSc Neuroscience","London, UK",[5],"https://www.ucl.ac.uk/life-sciences/neuroscience-msc-0"  ],
+["University of Michigan","MS Robotics","Ann Arbor, US",[0],"https://robotics.umich.edu/academics/graduate/admissions/"  ],
+["University of Minnesota","Medical Device Innovation","Minneapolis, US",[4],"https://cse.umn.edu/tli/medical-device-innovation-curriculum"  ],
+["University of Pennsylvania","MSE Robotics","Philadelphia, US",[0],"https://catalog.upenn.edu/graduate/programs/robotics-mse/"  ],
+["University of Waterloo","MEng Electrical and Computer Engineering","Waterloo, Canada",[1],"https://uwaterloo.ca/electrical-computer-engineering/master-engineering-meng"]]
+const normal=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+let query='',country='',topicsOn=new Set()
+function savedIndex([school,name,,,url]){
+ return db.Universities.findIndex(a=>a[6]===url||(normal(a[0])===normal(school)&&normal(a[1]||'')===normal(name)))
+}
+function track(i){
+ const a=catalogue[i],j=savedIndex(a)
+ if(j>=0)return edit('Universities',j)
+ db.Universities.push([...a.slice(0,3),'Researching','','',a[4],''])
+ save()
+}
+function topicChange(i){
+ topicsOn.has(i)?topicsOn.delete(i):topicsOn.add(i)
+ render()
+}
+function resetCatalogue(){query=country='';topicsOn.clear();render()}
+function catalogueView(){
+ const countries=[...new Set(catalogue.map(a=>a[2].split(', ')[1]))].sort()
+ return `<section class="card pad directory">
+ <div class="row wrap"><input type="search" aria-label="Search catalogue" placeholder="Search by programme, university or city" value="${esc(query)}" oninput="query=this.value;showMatches()">
+ <select aria-label="Country" onchange="country=this.value;showMatches()"><option value="">All countries</option>${countries.map(c=>'<option '+(c===country?'selected':'')+'>'+c+'</option>').join('')}</select></div>
+ <div class="row wrap fields">${topics.map((t,i)=>`<button aria-pressed="${topicsOn.has(i)}" onclick="topicChange(${i})">${t}</button>`).join('')}</div>
+ <div class="between"><small id="count" aria-live="polite"></small>${btn('Clear filters','resetCatalogue()','','link')}</div>
+ <div id="matches"></div></section>`
+}
+function showMatches(){
+ const words=normal(query).split(/\s+/)
+ let n=0
+ $('matches').innerHTML=catalogue.map((a,i)=>{
+ const [school,name,place,ids,url]=a,areas=ids.map(j=>topics[j])
+ if(country&&!place.endsWith(', '+country)||topicsOn.size&&!ids.some(j=>topicsOn.has(j))||!words.every(w=>normal([school,name,place,...areas].join(' ')).includes(w)))return ''
+ n++
+ const saved=savedIndex(a)>=0
+ return `<article><div><a href="${url}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a><p>${esc(school)} · ${esc(place)}</p></div>
+ <div class="row wrap">${ids.map(j=>tag(topics[j],j)).join('')}</div>
+ ${btn(saved?'Saved': 'Save','track('+i+')',saved?'Edit':'Plus',saved?'btn active':'btn')}</article>`
+ }).join('')||empty('No programmes match. Try another field or clear your filters.')
+ $('count').textContent=n+' of '+catalogue.length+' programmes · Any selected field'
+}
+let db=structuredClone(seed),page='Catalogue',tab='Open',month=new Date(now.getFullYear(),now.getMonth(),1),filter='',mode='Cards',timer,local=true
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{local=false}
 function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2900)}
 function save(){try{localStorage.setItem(key,JSON.stringify(db));local=true}catch{local=false}render();toast(local?'Saved in this browser':'Storage unavailable · Export your work')}
 function menu(){document.body.classList.toggle('open')}
 function go(p){page=p;filter='';mode='Cards';tab='Open';document.body.classList.remove('open');closeBox();render();scrollTo(0,0)}
 function btn(t,fn,i='',c='btn'){return `<button class="${c}" onclick="${fn}">${i?icon(i):''}${t}</button>`}
-const mark=(i,c)=>`<span class="mark c${c}">${icon(i)}</span>`,tag=(t,c=0)=>`<span class="tag c${c}">${esc(t)}</span>`,goto=(p,t='View all')=>btn(t+' '+icon('Arrow'),"go('"+p+"')",'','link'),add=p=>btn('Add '+schema[p][0].toLowerCase(),"edit('"+p+"')",'Plus','btn primary'),empty=t=>'<p class="space">'+t+'</p>'
+const mark=(i,c)=>`<span class="mark c${c}">${icon(i)}</span>`,tag=(t,c=0)=>`<span class="tag c${c}">${esc(t)}</span>`,goto=(p,t='View all')=>btn(t+' '+icon('Arrow'),"go('"+p+"')",'','link'),add=p=>btn(p==='Universities'?'Add programme':'Add '+schema[p][0].toLowerCase(),"edit('"+p+"')",'Plus','btn primary'),empty=t=>'<p class="space">'+t+'</p>'
 function art(){
 let n=74,r=()=>((n=n*16807%2147483647)/2147483647),trees=''
 for(let i=0;i<220;i++){let x=730+r()*490,y=239-(x-730)*.17+Math.sin(x/34)*6,h=(5+r()*32)*(x-650)/440;trees+='<path transform="translate('+x+' '+y+') scale('+h/30+')" d="M0 -30l-5 15h2l-5 10h3l-5 10h20l-5-10h3l-5-10h2Z"/>'}
@@ -72,7 +160,7 @@ function toggle(i){let a=db.Tasks[i];a[3]=a[3]==='Completed'?'Open':'Completed';
 function agenda(list){return list.map(e=>`<button class="line" onclick="edit('${e.p}',${e.i})"><span class="date"><small>${fmt(e.d,{month:'short'})}</small>${e.d.slice(-2)}</span><span class="grow"><b>${esc(e.t)}</b><br><small>${e.p==='Network'?'Follow-up':e.p==='Universities'?'Application deadline':e.p} · ${fmt(e.d,{weekday:'short'})}</small></span>${icon('Arrow')}</button>`).join('')||empty('No upcoming dates.')}
 function dashboard(){let open=db.Tasks.filter(a=>a[3]==='Open').length
 return `<section class="hero">${art()}<div class="cap">${fmt(offset(0),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h1>Good ${now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'}, ${esc(db.name)}.</h1><p>${open?open+' open task'+(open===1?'':'s'):'All tasks complete'} · ${esc(db.intake)} intake</p>${btn('Quick add','quick()','Plus')}</section>
-<div class="grid stats">${[['Universities','Programmes',db.Universities.length],['Applications','Preparing',db.Universities.filter(a=>a[3]==='Preparing').length],['Tasks','Tasks done',db.Tasks.length-open+' / '+db.Tasks.length],['Opportunities','Opportunities',db.Opportunities.length]].map(([p,t,n],i)=>`<button class="card" onclick="go('${p}')">${mark(p,i)}<div><small>${t}</small><div class="num">${n}</div></div></button>`).join('')}</div>
+<div class="grid stats">${[['Universities','My programmes',db.Universities.length],['Applications','Preparing',db.Universities.filter(a=>a[3]==='Preparing').length],['Tasks','Tasks done',db.Tasks.length-open+' / '+db.Tasks.length],['Opportunities','Opportunities',db.Opportunities.length]].map(([p,t,n],i)=>`<button class="card" onclick="go('${p}')">${mark(p,i)}<div><small>${t}</small><div class="num">${n}</div></div></button>`).join('')}</div>
 <div class="split grid"><section class="card pad"><div class="between"><h2>My tasks</h2>${goto('Tasks')}</div>${tasks(4)}</section>
 <section class="card pad"><div class="between"><h2>Upcoming dates</h2>${goto('Calendar','Calendar')}</div>${agenda(events().filter(e=>e.p!=='Tasks'&&e.d>=offset(0)).slice(0,3))}</section></div>
 <section class="card pad space"><div class="between"><h2>My programmes</h2>${goto('Universities')}</div>${univTable(db.Universities.slice(0,4))}</section>`}
@@ -95,13 +183,18 @@ function listing(p){let list=db[p].filter(a=>!filter||a.includes(filter)),f=sche
 if(f||p==='Universities')extra='<div class="between" style="margin-bottom:16px"><select aria-label="Filter" onchange="filter=this.value;render()"><option value="">All '+(field(f)==='Category'?'categories':field(f).toLowerCase()+'s')+'</option>'+f.slice(1).map(s=>'<option '+(s===filter?'selected':'')+'>'+s+'</option>').join('')+'</select>'+(p==='Universities'?btn(mode==='Cards'?'Table view':'Card view',"mode=mode==='Cards'?'Table':'Cards';render()",'Dashboard'):'')+'</div>'
 if(p==='Academics'){let avg=k=>{let l=list.filter(a=>a[k]!==''&&a[k]!=null),w=l.reduce((n,a)=>n+Number(a[1]),0);return w?(l.reduce((n,a)=>n+a[1]*a[k],0)/w).toFixed(2):'—'};extra='<div class="card pad between wrap" style="margin-bottom:16px"><h2>Weighted average · '+avg(2)+' / 6</h2><b>Target · '+avg(3)+' / 6</b></div>'}
 return extra+(!list.length?empty('No matching entries.'):mode==='Table'?'<div class="card">'+univTable(list)+'</div>':'<div class="grid cards">'+list.map(a=>tile(p,a,db[p].indexOf(a))).join('')+'</div>')}
-const desc={Tasks:'Keep track of your next steps.',Calendar:'Tasks, deadlines and follow-ups in one place.',Universities:'Research programmes and record your personal fit.',Compare:'Review your programmes side by side. Fit is your own rating.',Opportunities:'Save internships, research openings and funding leads.',Academics:'Track credit-weighted grades on a six-point scale.',Projects:'Collect your work and experience.',Network:'Keep track of contacts and follow-ups.',Applications:'Move each programme through the application process.',Documents:'Organise versions and links to privately stored files.',Finance:'Estimate full programme costs in euros.',Notes:'Keep research notes and draft essays here.',Settings:'Personalise this browser and manage your data.'}
+const desc={Catalogue:'Explore master’s degrees and save programmes to your list.',Tasks:'Keep track of your next steps.',Calendar:'Tasks, deadlines and follow-ups in one place.',Universities:'Research programmes and record your personal fit.',Compare:'Review your programmes side by side. Fit is your own rating.',Opportunities:'Save internships, research openings and funding leads.',Academics:'Track credit-weighted grades on a six-point scale.',Projects:'Collect your work and experience.',Network:'Keep track of contacts and follow-ups.',Applications:'Move each programme through the application process.',Documents:'Organise versions and links to privately stored files.',Finance:'Estimate full programme costs in euros.',Notes:'Keep research notes and draft essays here.',Settings:'Personalise this browser and manage your data.'}
 function render(){
+const section=Object.keys(sections).find(k=>sections[k].includes(page))||page
+const sub=sections[section]||[]
+const tabs=sub.length>1?'<div class="tabs subnav">'+sub.map(t=>btn(labels[t]||t,"go('"+t+"')",'',page===t?'chosen':'')).join('')+'</div>':''
+
 document.body.classList.toggle('dark',db.dark)
-$('side').innerHTML=`<button class="brand row" onclick="go('Dashboard')"><svg viewBox="0 0 36 32"><path fill="#385ce1" d="M0 2h9l9 17L27 2h9L20 31h-5z"/><path fill="#91abff" d="M13 2h10l-5 10z"/></svg>Vector</button><nav>${Object.entries(groups).map(([g,ps])=>'<div class="cap group">'+g+'</div>'+ps.map(p=>btn(p,"go('"+p+"')",p,page===p?'active':'')).join('')).join('')}</nav><div class="foot">${btn('Settings',"go('Settings')",'Settings','nav')}<button class="user" onclick="go('Settings')"><span class="mark">${esc(db.name[0])}</span><div><b>${esc(db.name)}</b><br><small>${esc(db.intake)} intake</small></div></button></div>`
-$('top').innerHTML=`<div class="row">${btn('','menu()','Menu','mobile')}<span class="wide muted">Master’s workspace　/　</span><b>${page}</b></div><div class="row">${btn('<span>Search workspace</span><kbd>⌘ K</kbd>','searchBox()','Search','search')}<button class="square" title="Toggle theme" onclick="db.dark=!db.dark;save()">${icon('Moon')}</button><button class="square" title="Quick add" onclick="quick()">${icon('Plus')}</button></div>`
-let p=page==='Applications'||page==='Compare'?'Universities':page==='Calendar'?'Tasks':page
-$('view').innerHTML=(page==='Dashboard'?'':`<div class="between wrap" style="margin-bottom:24px"><div><h1>${page}</h1><p>${desc[page]}</p></div>${schema[p]?add(p):''}</div>`)+({Dashboard:dashboard,Calendar:calendar,Tasks:()=>'<section class="card pad">'+tasks()+'</section>',Applications:board,Compare:compare,Settings:settings}[page]||(()=>listing(page)))()+'<div class="space"><small>Vector · Draft 01　/　'+(local?'Browser storage':'Memory only — export before closing')+'　/　Includes illustrative data</small></div>'
+$('side').innerHTML=`<button class="brand row" onclick="go('Dashboard')"><svg viewBox="0 0 36 32"><path fill="#385ce1" d="M0 2h9l9 17L27 2h9L20 31h-5z"/><path fill="#91abff" d="M13 2h10l-5 10z"/></svg>Vector</button><nav>${Object.entries(sections).map(([g,ps])=>btn(g,"go('"+ps[0]+"')",g==='Programmes'?'Universities':ps[0],section===g?'active':'')).join('')}</nav><div class="foot">${btn('Settings',"go('Settings')",'Settings','nav')}<button class="user" onclick="go('Settings')"><span class="mark">${esc(db.name[0])}</span><div><b>${esc(db.name)}</b><br><small>${esc(db.intake)} intake</small></div></button></div>`
+$('top').innerHTML=`<div class="row">${btn('','menu()','Menu','mobile')}<span class="wide muted">Master’s workspace　/　</span><b>${section}</b></div><div class="row">${btn('<span>Search workspace</span><kbd>⌘ K</kbd>','searchBox()','Search','search')}<button class="square" title="Toggle theme" onclick="db.dark=!db.dark;save()">${icon('Moon')}</button><button class="square" title="Quick add" onclick="quick()">${icon('Plus')}</button></div>`
+let p=page==='Catalogue'?'Universities':page==='Applications'||page==='Compare'?'Universities':page==='Calendar'?'Tasks':page
+$('view').innerHTML=(page==='Dashboard'?'':`<div class="between wrap" style="margin-bottom:24px"><div><h1>${section}</h1><p>${desc[page]}</p></div>${schema[p]?add(p):''}</div>`)+tabs+({Catalogue:catalogueView,Dashboard:dashboard,Calendar:calendar,Tasks:()=>'<section class="card pad">'+tasks()+'</section>',Applications:board,Compare:compare,Settings:settings}[page]||(()=>listing(page)))()+'<div class="space"><small>Vector　/　'+(local?'Browser storage':'Memory only — export before closing')+'　/　Personal workspace includes sample data</small></div>'
+if(page==='Catalogue')showMatches()
 }
 function closeBox(){$('modal').close()}
 function box(title,body){$('modal').innerHTML='<div class="between"><h2>'+esc(title)+'</h2><button aria-label="Close" onclick="closeBox()">'+icon('Close')+'</button></div>'+body;$('modal').showModal()}
